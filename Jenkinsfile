@@ -11,37 +11,40 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                echo 'Fetching code from GitHub'
                 checkout scm
             }
         }
 
         stage('Build') {
             steps {
-                echo 'Building Maven project'
                 bat 'mvn clean compile'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Running JUnit test cases'
                 bat 'mvn test'
             }
         }
 
         stage('Package') {
             steps {
-                echo 'Packaging application'
                 bat 'mvn package'
             }
         }
 
-        stage('Build Success') {
+        stage('Build Docker Image') {
             steps {
-                echo 'Student Management project built successfully!'
+                bat 'docker build -t student-management:1.0 .'
             }
         }
+
+        stage('Run Docker Container') {
+            steps {
+                bat 'docker run --rm student-management:1.0'
+            }
+        }
+
     }
 
     post {
