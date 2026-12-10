@@ -1,10 +1,15 @@
 
 pipeline {
-
     agent any
 
     tools {
         maven 'Maven'
+    }
+
+    environment {
+        DOCKER_IMAGE = 'student-management'
+        DOCKER_CONTAINER = 'student-management-container'
+        SONAR_PROJECT_KEY = 'student-management'
     }
 
     stages {
@@ -38,11 +43,15 @@ pipeline {
                 withSonarQubeEnv('SonarQube') {
                     withCredentials([
                         string(
-                            credentialsId: 'student-management-sonarqube-token',
+                            credentialsId: 'student-management-sonar-token',
                             variable: 'SONAR_TOKEN'
                         )
                     ]) {
-                        bat 'mvn sonar:sonar -Dsonar.projectKey=student-management -Dsonar.token=%SONAR_TOKEN%'
+                        bat '''
+                            mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.2.0.4988:sonar ^
+                            -Dsonar.projectKey=%SONAR_PROJECT_KEY% ^
+                            -Dsonar.token=%SONAR_TOKEN%
+                        '''
                     }
                 }
             }
@@ -50,21 +59,32 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                bat 'docker build -t student-management:1.0 .'
+                bat 'docker build -t %DOCKER_IMAGE% .'
             }
         }
 
         stage('Run Docker Container') {
             steps {
-                bat 'docker run --rm student-management:1.0'
+                bat '''
+                    docker rm -f %DOCKER_CONTAINER% 2>NUL
+                    docker run -d -p 8081:8080 --name %DOCKER_CONTAINER% %DOCKER_IMAGE%
+                '''
             }
         }
-
     }
 
     post {
         always {
-            junit 'target/surefire-reports/*.xml'
+            junit allowEmptyResults: true,
+                  testResults: 'target/surefire-reports/*.xml'
+        }
+
+        success {
+            echo 'Student Management Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'Student Management Pipeline failed. Check Console Output.'
         }
     }
 }
