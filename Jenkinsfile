@@ -33,6 +33,21 @@ pipeline {
             }
         }
 
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    withCredentials([
+                        string(
+                            credentialsId: 'sonarqube-token',
+                            variable: 'SONAR_TOKEN'
+                        )
+                    ]) {
+                        bat 'mvn sonar:sonar -Dsonar.projectKey=student-management -Dsonar.token=%SONAR_TOKEN%'
+                    }
+                }
+            }
+        }
+
         stage('Build Docker Image') {
             steps {
                 bat 'docker build -t student-management:1.0 .'
