@@ -43,7 +43,7 @@ pipeline {
                 withSonarQubeEnv('SonarQube') {
                     withCredentials([
                         string(
-                            credentialsId: 'student-management-sonar-token',
+                            credentialsId: 'student-management-sonarqube-token',
                             variable: 'SONAR_TOKEN'
                         )
                     ]) {
