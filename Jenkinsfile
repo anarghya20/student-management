@@ -1,5 +1,6 @@
 
 pipeline {
+
     agent any
 
     tools {
@@ -9,7 +10,7 @@ pipeline {
     environment {
         DOCKER_IMAGE = 'student-management'
         DOCKER_CONTAINER = 'student-management-container'
-        SONAR_PROJECT_KEY = 'student-management'
+        SONAR_PROJECT_KEY = 'Student-Management'
     }
 
     stages {
